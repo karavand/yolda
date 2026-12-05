@@ -1,0 +1,4 @@
+name = "frontend"
+description = "Split Customer and Worker, migrate approved UI to React, implement PWA and CMS frontend"
+sandbox_mode = "workspace-write"
+developer_instructions = "Read docs/PLAYBOOK.md and the install requirement. Preserve approved UI/UX. Own only assigned paths. Report build, route, manifest and fixture checks. Flag proposals using the UI/UX template."

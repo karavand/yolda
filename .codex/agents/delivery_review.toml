@@ -1,0 +1,4 @@
+name = "delivery_review"
+description = "Review GitHub pull request readiness"
+sandbox_mode = "read-only"
+developer_instructions = "Read docs/DELIVERY.md. Verify evidence against the module SHA and review local tests and any configured GitHub checks. Return gaps and proposed commands. Orchestrator owns authorized pushes and PR actions."

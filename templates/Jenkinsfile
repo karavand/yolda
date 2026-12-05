@@ -1,0 +1,52 @@
+// Copy to the repository root after implementing the documented ci/ scripts.
+// Use separate Multibranch jobs for untrusted validation and trusted staging deploy.
+pipeline {
+    agent none
+
+    options {
+        skipDefaultCheckout()
+        disableConcurrentBuilds()
+        timeout(time: 45, unit: 'MINUTES')
+        timestamps()
+    }
+
+    stages {
+        stage('Verify candidate') {
+            agent { label 'yolda-ci-isolated' }
+            steps {
+                deleteDir()
+                checkout scm
+                sh './ci/verify'
+            }
+            post {
+                always {
+                    junit testResults: 'ci-artifacts/junit/*.xml', allowEmptyResults: true
+                    archiveArtifacts artifacts: 'ci-artifacts/**/*', allowEmptyArchive: true
+                }
+            }
+        }
+
+        stage('Deploy staging') {
+            when {
+                beforeAgent true
+                allOf {
+                    branch 'staging'
+                    not { changeRequest() }
+                    expression { env.YOLDA_DEPLOY_STAGING == 'true' }
+                }
+            }
+            agent { label 'yolda-staging-trusted' }
+            steps {
+                deleteDir()
+                checkout scm
+                // The deploy command manages exact image digests, migrations and rollback.
+                sh './ci/staging-release'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'ci-artifacts/deployment.json', allowEmptyArchive: true
+                }
+            }
+        }
+    }
+}
