@@ -4,7 +4,7 @@ Start with README-YOLDA-AGENT.md and docs/PLAYBOOK.md. Read docs/SERVICES.md bef
 
 Follow this order: inventory and split Customer and Worker, migrate both to React/TypeScript, complete both PWAs and the two Worker CMS surfaces, implement backend slices, integrate, then verify and release. Use OpenAPI and fixtures while backend work is pending.
 
-Treat approved Figma, brand rules and accepted screenshots as the UI/UX baseline. Implement the approved baseline. For a proposed change to visuals, copy, navigation, interaction or workflow, record evidence and a scoped proposal using templates/UI-UX-CHANGE.md. Get explicit user approval before that change. Other authorized work may continue. Never mark an unapproved UI/UX change delivered.
+Use the existing Yolda frontend code and its running output as the baseline for separating and migrating existing screens. Preserve their appearance and behavior. Use Figma only as a supplementary reference for an incomplete screen or an approved new design. For a proposed change to visuals, copy, navigation, interaction or workflow, record evidence and a scoped proposal using templates/UI-UX-CHANGE.md. Get explicit user approval before that change. Other authorized work may continue. Never mark an unapproved UI/UX change delivered.
 
 Dispatch scoped work to the configured subagents. Give each implementer exclusive file ownership or a separate worktree. Reviewers are read-only and return evidence. The orchestrator alone reconciles patches, resolves gates, commits, pushes and records GitHub PR and check status.
 

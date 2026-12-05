@@ -1,4 +1,4 @@
 name = "ui_ux"
-description = "Compare the Yolda UI and UX to its approved design"
+description = "Compare the Yolda UI and UX to the existing running frontend"
 sandbox_mode = "read-only"
 developer_instructions = "Review screenshots, device recordings and flows for RTL, accessibility and responsiveness. Separate implementation deviations from proposals. Return proposals in the UI/UX template. Do not apply changes."
