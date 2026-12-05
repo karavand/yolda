@@ -1,0 +1,469 @@
+flowchart TB
+  Y["YOLDA — Unified Master System v0.9 — Worker Decisions Complete<br/>Customer v0.7 + Worker v0.4<br/>ONE INTEGRATED BUSINESS DOMAIN DIAGRAM"]
+  subgraph CH["01 — لایه کانال و هویت"]
+    direction LR
+    C["Customer PWA<br/>دامنه اصلی"]
+    W["Worker PWA<br/>ورود جداگانه و نقش‌های چندگانه"]
+    OTP["موبایل + OTP<br/>ورود مهمان ممنوع<br/>ارسال مجدد ۶۰ ثانیه"]
+    PROF["پروفایل<br/>نام + نام خانوادگی + شهر اجباری<br/>شماره موبایل ثابت<br/>ورود هم‌زمان چند دستگاه"]
+    ADDR["حداقل یک آدرس پیش از خانه<br/>چند آدرس ذخیره و یک‌بارمصرف<br/>GPS با تأیید کاربر"]
+    ACCESS["Worker RBAC / Role Switch<br/>نقش فعال مستقل، چند دستگاه<br/>اپراتور سفارش بدون درآمد کل سامانه"]
+    C --> OTP --> PROF --> ADDR
+    W --> ACCESS
+  end
+  subgraph UX["02 — صفحه اصلی، جست‌وجو، مکان و صفحه‌های پروفایل"]
+    direction LR
+    HOME["خانه / سرچ چندسرویسی<br/>تعیین نتایج طبق آدرس فعال"]
+    POP["رستوران محبوب: ۸ مورد هر ساعت<br/>سفارش ۶۰٪ / امتیاز ۴۰٪"]
+    NEAR["نزدیک من: GPS تأییدشده یا آدرس<br/>شعاع CMS فنی / نشان"]
+    OFFER["پیشنهاد ویژه / کمپین<br/>شخصی‌سازی و تخفیف"]
+    FILTER["محصول ناموجود در جستجو پنهان<br/>در انتهای دسته فروشگاه قابل‌دیدن"]
+    PROFILE["پروفایل، سابقه، آدرس، کیف پول<br/>باشگاه، دعوت، پشتیبانی، تنظیمات<br/>فارسی/انگلیسی، تم، دسترس‌پذیری"]
+    HOME --> POP & NEAR & OFFER & FILTER
+    ALL_SEARCH["CUS-013: جست‌وجوی کامل<br/>محصول، برند، دسته، فروشنده و رستوران رزرو<br/>با فیلتر دامنه سرویس"]
+    NEAR_GROUP["CUS-018: اول فروشندگان نزدیک<br/>سپس محصولات در زیر هر فروشنده"]
+    HOME --> ALL_SEARCH
+    NEAR --> NEAR_GROUP
+  end
+  subgraph SVC["03 — سرویس‌های فعال مشتری و محصول"]
+    direction LR
+    FOOD["غذا / رستوران<br/>شعبه پیش‌فرض یا دستی<br/>گزینه غذا، افزودنی، یادداشت"]
+    GROC["سوپرمارکت<br/>دسته‌بندی و محصول وزنی<br/>قیمت براساس وزن انتخابی"]
+    PHARM["داروخانه<br/>OTC و نسخه‌ای"]
+    BOOK["رزرو میز<br/>۳D یا طرح ۲D<br/>تاریخ، نفر، ساعت و میز"]
+    PARCEL["ارسال بسته شهری<br/>بین‌شهری: به‌زودی"]
+    BILL["پرداخت قبض: آینده"]
+  end
+  subgraph CART["04 — سبد و سفارش تجمیعی"]
+    direction TB
+    BASKET["سه تب غذا / سوپرمارکت / داروخانه<br/>تسویه همزمان یا مستقل"]
+    GROUP["چند فروشنده: سفارش مادر + زیرسفارش<br/>پرداخت مشترک و پذیرش مستقل"]
+    DELMODE{"ارسال انتخابی؛ هر دو گزینه نمایان<br/>گزینه غیرقابل اجرا غیرفعال"}
+    SINGLE["تک‌پیکی چندمبدأیی<br/>یک مأموریت، توقف و انتظار بیشتر"]
+    MULTI["چندپیکی مستقل یا گروهی<br/>هزینه و زمان جداگانه"]
+    ADJUST["رد یا لغو جزئی<br/>محاسبه مجدد کرایه و بازگشت اضافه به کیف پول"]
+    BASKET --> GROUP --> DELMODE
+    DELMODE --> SINGLE & MULTI
+    GROUP --> ADJUST
+  end
+  subgraph FLOW["05 — Order / پرداخت و تأیید تلفنی"]
+    direction TB
+    SELECT["انتخاب روش پرداخت<br/>تعیین روش و مرجع شروع شمارش"]
+    PAYTYPE{"درگاه / کیف پول / POS درب منزل"}
+    PRE["درگاه: پرداخت موفق تأییدشده<br/>کیف پول: کسر موفق موجودی<br/>سپس شروع شمارش ۵ دقیقه‌ای لغو<br/>ارجاع به اپراتور بعد از موفقیت"]
+    COD["COD فقط POS پیک<br/>شروع شمارش ۵ دقیقه از انتخاب روش<br/>بدون پیش‌پرداخت"]
+    FAILURE["پرداخت قطعا ناموفق<br/>همان سفارش در انتظار پرداخت<br/>تلاش مجدد مجاز — PAY-02"]
+    UNKNOWN["PAY-01: نتیجه پرداخت نامشخص<br/>انتظار و استعلام؛ عدم ارسال به اپراتور"]
+    FINREVIEW["پایان مهلت قابل‌تنظیم<br/>انتقال به بررسی مالی؛ بدون تأیید خودکار سفارش"]
+    QUERY["PAY-02: در حالت نامشخص<br/>استعلام تراکنش قبلی پیش از تلاش مجدد"]
+    PAYACTION["PAY-04: شناسه یکتای اقدام خرید<br/>تکرار درخواست = همان سفارش و همان برداشت"]
+    RACE["PAY-03: رقابت لغو مشتری / پذیرش فروشنده<br/>اولین ثبت معتبر و قطعی تعیین‌کننده<br/>عملیات دوم رد یا بازبینی"]
+    OPS["اپراتور با فروشنده تماس می‌گیرد"]
+    ACCEPT{"فروشنده تأیید می‌کند؟"}
+    YES["تأیید فروشنده حق لغو را قطع می‌کند<br/>یا ۵ دقیقه از مبدأ مرتبط منقضی می‌شود<br/>هر کدام زودتر"]
+    NO["رد => جانشین / بازگشت وجه به کیف پول"]
+    FULFILL["آماده‌سازی -> تخصیص پیک -> تحویل"]
+    SELECT --> PAYACTION --> PAYTYPE
+    TIMER_PRE["CUS-067: شروع زمان برای پیش‌پرداخت فقط پس از موفقیت<br/>درگاه: پاسخ نهایی معتبر / کیف پول: کسر قطعی"]
+    TIMER_COD["CUS-067: شروع زمان COD در انتخاب روش POS"]
+    PRE --> TIMER_PRE
+    COD --> TIMER_COD
+    TIMER_PRE & TIMER_COD --> CANCEL_WINDOW["پنجره مجاز لغو ۵ دقیقه تا پذیرش فروشنده یا پایان زمان"]
+    PAYTYPE --> PRE & COD
+    PRE --> OPS
+    COD --> OPS
+    PRE -. "شکست قطعی" .-> FAILURE
+    PRE -. "نتیجه نامشخص" .-> UNKNOWN
+    UNKNOWN --> QUERY
+    UNKNOWN -->|انقضای مهلت CMS| FINREVIEW
+    QUERY -. "شکست قطعی پس از استعلام" .-> FAILURE
+    FAILURE -. "پرداخت مجدد همان سفارش" .-> PAYACTION
+    OPS --> ACCEPT
+    CANCEL_WINDOW -.-> RACE
+    ACCEPT -.-> RACE
+    RACE -->|تأیید معتبر زودتر| YES
+    RACE -->|لغو معتبر زودتر| CANCELLED["سفارش لغوشده؛ تأیید دیررس پذیرفته نمی‌شود"]
+    ACCEPT -->|بله، در صورت نبود لغو معتبر| YES --> FULFILL
+    ACCEPT -->|خیر| NO
+  end
+  subgraph RX["06 — Pharmacy / نسخه"]
+    direction TB
+    RXTYPE{"نسخه لازم است؟"}
+    RXOTC["بدون نسخه => خرید معمولی"]
+    RXDOC["کد نسخه الکترونیک یا چند تصویر / PDF"]
+    RXPAY["انتخاب پرداخت قبل از بررسی داروخانه"]
+    RXVERIFY["فقط داروخانه از پنل خودش اعتبار نسخه را تأیید/رد می‌کند<br/>اپراتور هماهنگ‌کننده و مشاهده‌گر با مجوز"]
+    RXRETRY["رد نسخه => یک بار اصلاح<br/>رد دوباره => محدودیت نسخه‌ای ۱ ساعت<br/>سفارش OTC ادامه می‌یابد"]
+    RXCODE["تأیید داروخانه => کد تحویل<br/>پیک در تحویل کد را کنترل می‌کند"]
+    RXTYPE -->|خیر| RXOTC
+    RXTYPE -->|بله| RXDOC --> RXPAY --> RXVERIFY
+    RXVERIFY -->|رد| RXRETRY
+    RXVERIFY -->|قبول| RXCODE
+  end
+  subgraph BOOKING["07 — Restaurant Reservation"]
+    direction TB
+    PICK["رستوران، تاریخ، ساعت، نفر، میز<br/>نمای واقعی سه‌بعدی یا شماتیک دوبعدی"]
+    HOLD["میز HOLD تا تأیید/رد یا پایان مهلت CMS<br/>پس از انقضا میز آزاد می‌شود"]
+    FEE["فقط درگاه یا کیف پول؛ پرداخت قبل تماس اپراتور<br/>شروع پنجره ۵ دقیقه لغو پس از پرداخت موفق"]
+    CALL["اپراتور تماس می‌گیرد؛ رستوران تأیید می‌کند<br/>پذیرش زودهنگام حق لغو را پایان می‌دهد"]
+    BNO["رد => برگشت مبلغ به کیف پول"]
+    BYES["تأیید => کد + QR<br/>حضور در رستوران با Check-in"]
+    CHANGE["تغییر رزرو => پرداخت لازم و تأیید مجدد<br/>عدم حضور: بدون بازپرداخت"]
+    PICK --> HOLD --> FEE --> CALL
+    CALL -->|رد| BNO
+    CALL -->|قبول| BYES --> CHANGE
+  end
+  subgraph COURIER["08 — Parcel / Dispatch / Neshan"]
+    direction TB
+    ROUTE["مبدأ + مقصد از نشان<br/>ترافیک، ETA و مسافت"]
+    DEST_CHANGE["CUS-053: تغییر مقصد با درخواست و تأیید مشتری<br/>پیش از دریافت بسته مجاز<br/>پس از دریافت هم با کرایه اضافه مسیر طی‌شده مجاز<br/>اخذ هزینه اضافی هنگام درخواست تغییر<br/>تأیید مشتری → ثبت در پنل اپراتور → اعلام به پیک"]
+    PACKAGE["نوع/وزن/شکنندگی/ارزش/بیمه<br/>قواعد CMS مالی و فنی"]
+    QUOTE["کرایه با فرمول و ضریب‌ها در CMS مالی"]
+    MISSION["تخصیص نزدیک‌ترین پیک واجد شرایط<br/>امتیاز/عملکرد برای اولویت<br/>حداکثر یک مأموریت فعال"]
+    TRACK["رهگیری نشان + تماس امن<br/>شماره مشتری از پیک مخفی"]
+    HAND["کد مشترک SMS به فرستنده/گیرنده<br/>OTP تحویل بسته"]
+    RETURNS["عدم حضور گیرنده: ۱۰ دقیقه انتظار<br/>بازگشت به مبدأ + هزینه برگشت"]
+    CANCEL["لغو قبل دریافت بسته و حداکثر ۵ دقیقه<br/>کسر ۲۰٪؛ بعد دریافت ممنوع"]
+    ROUTE & PACKAGE --> QUOTE --> MISSION --> TRACK --> HAND
+    TRACK --> RETURNS
+    ROUTE --> DEST_CHANGE
+    DEST_CHANGE --> DEST_PAY["دریافت مابه‌التفاوت و تأیید مشتری"]
+    DEST_PAY --> DEST_OP["ارجاع به پنل اپراتور؛ اعلام مقصد جدید به پیک"]
+    DEST_CHANGE -.-> QUOTE
+    MISSION -.-> CANCEL
+  end
+  subgraph AI["09 — Smart Recommendation مستقل"]
+    direction LR
+    AIIN["انتخاب حوزه + متن آزاد<br/>غذا / سوپرمارکت / رزرو"]
+    AIDATA["سابقه خرید، علاقه‌مندی، سن/جنسیت با مجوز<br/>بودجه، آلرژی، رژیم و ETA محدودیت قطعی"]
+    ENGINE["فقط گزینه فعال، موجود و قابل‌ارائه<br/>تطبیق / رتبه‌بندی / توضیح دلیل"]
+    HISTORY["تاریخچه و بازخورد بین دستگاه‌ها<br/>امکان opt-out شخصی‌سازی"]
+    SPON["پیشنهاد پولی نیازمند مشخص‌بودن ماهیت تبلیغ<br/>قواعد اولویت CMS"]
+    AIIN & AIDATA --> ENGINE --> HISTORY
+    ENGINE --> SPON
+  end
+  subgraph REWARD["10 — باشگاه، امتیاز، نظر و معرفی"]
+    direction LR
+    POINT["پس از تحویل موفق امتیاز<br/>هر زیرسفارش جدا و سپس تجمیع"]
+    EQUATION["فرمول عوامل روشن/خاموش در CMS فنی<br/>امتیاز بدون انقضا؛ هر بار فقط یک پاداش"]
+    RATING["یک نظر برای هر خرید واقعی<br/>محصول، فروشنده، پیک<br/>اصلاح مدیریتی با ردپای نسخه اصلی"]
+    FRIEND["معرف تا پیش از سفارش اول<br/>جایزه هر دو پس از نخستین خرید موفق"]
+    VIP["سطح‌بندی چندمعیاره و پویا<br/>مزایا و مقادیر از CMS فنی"]
+    POINT --> EQUATION
+    RATING --> VIP
+    FRIEND --> VIP
+  end
+  subgraph ADMIN["11 — پنل همکاران، مدیریت و CMS"]
+    direction LR
+    TECHCMS["CMS فنی<br/>سکشن، SEO/GEO، شعاع، تنظیمات نمایش<br/>قواعد وفاداری، نظرات، معرفی"]
+    FINCMS["CMS مالی<br/>هزینه مسیر، تعرفه، کمیسیون، POS<br/>سهم پیک و فروشنده، فرمول‌ها، تسویه"]
+    SUPER["مدیر کل<br/>حساب همکار فقط از مدیریت<br/>چندنقشی و مجوز تک‌تک گزینه‌ها"]
+    TECHOPS["اپراتور فنی<br/>فقط زیرمجموعه مجاز CMS فنی"]
+    FINOPS["اپراتور مالی<br/>فقط زیرمجموعه مجاز CMS مالی"]
+    ACCOUNT["حسابدار: سفارش و درآمد<br/>اپراتور سفارش: فقط عملیات، بدون درآمد"]
+    SUPER --> TECHCMS & FINCMS
+    SUPER --> TECHOPS & FINOPS & ACCOUNT
+  end
+  subgraph DATA["12 — رجیستر داده‌ها (مجموعه منطقی، نه دیتابیس فیزیکی)"]
+    direction LR
+    DC[("Customer Identity")]
+    DW[("Worker Identity")]
+    DA[("Addresses / Snapshots")]
+    DM[("Merchants / Catalog / Stock")]
+    DO[("Carts / Parent Orders / Suborders")]
+    DR[("Prescription / Pharmacy Review")]
+    DB[("Table Layout / Hold / Booking")]
+    DP[("Parcel / Recipient / Insurance")]
+    DD[("Courier Missions / Tracking")]
+    DF[("Payments / Wallet Ledger / Settlement")]
+    DAI[("Recommendation / Preferences / Feedback")]
+    DL[("Points / Ratings / Referrals / VIP")]
+    DCMS[("CMS / Rules / Permissions / Versions")]
+    DS[("Notifications / Support / Audit")]
+  end
+  subgraph GAP["13 — ارجاعات باز و کنترل‌های ایمنی"]
+    direction LR
+    SEARCHG["CUS-013: جست‌وجوی چندنوعی تأیید شد"]
+    NEARG["CUS-018: فروشنده سپس محصولات تأیید شد"]
+    DESTG["CUS-053: پرداخت مابه‌التفاوت در لحظه تغییر<br/>سپس تأیید و ارجاع به اپراتور و پیک"]
+    TIMERG["CUS-067: POS از انتخاب روش؛ درگاه/کیف پول از موفقیت<br/>ACR-002 تأیید سیاست مالک، ثبت در Frozen هنوز باز"]
+    PAYG["PAY-01..04: انتظار نتیجه نامشخص / استعلام<br/>اولویت ثبت معتبر / شناسه یکتای درخواست"]
+    SAFEG["داده نسخه پزشکی / تقلب پاداش / تبلیغ پولی<br/>کنترل مجوز، سابقه و شفافیت الزامی"]
+  end
+  Y --> C & W
+  ADDR --> HOME
+  HOME --> FOOD & GROC & PHARM & BOOK & PARCEL & BILL
+  FOOD & GROC & PHARM --> BASKET
+  BASKET --> SELECT
+  PHARM --> RXTYPE
+  BOOK --> PICK
+  PARCEL --> ROUTE
+  FULFILL --> MISSION
+  FULFILL --> POINT & RATING
+  HOME --> AIIN
+  PROFILE --> FRIEND
+  FINCMS -.-> QUOTE & FEE
+  TECHCMS -.-> EQUATION
+  TECHCMS -.-> NEAR & HOME & RATING & VIP
+  W --> TECHOPS & FINOPS & ACCOUNT
+  PROF -.-> DC
+  ACCESS -.-> DW
+  ADDR -.-> DA
+  FOOD & GROC -.-> DM
+  GROUP -.-> DO
+  RXVERIFY -.-> DR
+  HOLD -.-> DB
+  ROUTE -.-> DP
+  MISSION -.-> DD
+  PAYTYPE -.-> DF
+  ENGINE -.-> DAI
+  POINT & RATING & FRIEND -.-> DL
+  FINCMS & TECHCMS -.-> DCMS
+  OTP & OPS -.-> DS
+  Y -.-> GAP
+  PAYG -.-> UNKNOWN & RACE & PAYACTION
+  classDef core fill:#5e1a84,color:#fff,stroke:#42105f,stroke-width:2px;
+  classDef pending fill:#fff0c9,color:#5b4300,stroke:#c9a038,stroke-dasharray:5 4;
+  classDef good fill:#174a3a,color:#fff,stroke:#35a478;
+  class Y core;
+  class DESTG,TIMERG,SAFEG pending;
+  class SEARCHG,NEARG,PAYG good;
+  class OTP,POINT,PRE,COD good;
+
+  %% WORKER EXTENSION — SAME ROOT GRAPH, not a separate diagram.
+  subgraph WORKER_ACCESS["14 — ورود اختصاصی همکار و کنترل نشست"]
+    direction TB
+    WA_LOGIN["PWA همکار: فرم ورود مستقل<br/>ابتدا بررسی شماره، وضعیت حساب و نقش"]
+    WA_REJECT["شماره ناشناس: OTP صادر نشود<br/>حساب غیرفعال: تماس با پشتیبانی"]
+    WA_OTP["OTP پس از پیش‌بررسی<br/>نشست هم‌زمان چند دستگاه"]
+    WA_SELECT{"تعداد نقش فعال"}
+    WA_MULTI["چندنقشی: پنجره انتخاب نقش<br/>مجوز فقط نقش انتخاب‌شده"]
+    WA_ONE["تک‌نقشی: ورود مستقیم به پنل<br/>عدم نمایش تعویض نقش"]
+    WA_REVOKE["تغییر نقش: اثر حداکثر در ۵ ثانیه<br/>تعلیق: ابطال نشست‌ها"]
+    WA_LOGIN --> WA_REJECT
+    WA_LOGIN --> WA_OTP --> WA_SELECT
+    WA_SELECT -->|چند| WA_MULTI
+    WA_SELECT -->|یک| WA_ONE
+  end
+
+  subgraph WORKER_RBAC["15 — حساب‌ها، نقش‌ها، مجوزها و امنیت داده"]
+    direction TB
+    WR_CREATE["ایجاد حساب توسط مدیر کل<br/>تغییر موبایل فقط توسط مدیر پس از پشتیبانی"]
+    WR_FIELDS["نام، نام خانوادگی، موبایل، آدرس<br/>کارت ملی و حساب بانکی هم‌نام<br/>فیلدهای جدید با قالب CMS فنی"]
+    WR_ROLE["Role Builder: چند نقش بدون محدودیت ترکیب<br/>ایجاد نقش با اختیار تفویضی محدود"]
+    WR_SCOPE["Scope: سامانه، شهر، فروشنده<br/>شعبه، سفارش، مأموریت"]
+    WR_PERM["عملیات مستقل View / Download / Share<br/>Edit / Publish / Settle / Correct"]
+    WR_EXCEPTION["مجوز استثنایی فردی با علت<br/>مجوز جدید غیرفعال تا پیاده‌سازی"]
+    WR_CONFIRM["عملیات حساس: پنجره تأیید<br/>تأیید UI ≠ احراز هویت دوباره"]
+    WR_AUDIT["Audit قبل/بعد، عامل، دلیل، زمان، تأییدکننده<br/>پیش‌نمایش دسترسی مؤثر"]
+    WR_DENY["WRK-012: منع صریح شخصی بر مجوز نقش فعال مقدم است<br/>مجوز نقش غیرفعال اعمال نمی‌شود؛ پیش‌فرض عدم دسترسی"]
+    WR_CREATE --> WR_FIELDS
+    WR_ROLE --> WR_SCOPE --> WR_PERM --> WR_EXCEPTION
+    WR_PERM --> WR_AUDIT
+    WR_PERM --> WR_DENY
+  end
+
+  subgraph WORKER_PANELS["16 — پنل‌های مستقل همکاران و محدوده دید"]
+    direction LR
+    WP_OPERATOR["اپراتور سفارش<br/>بدون سود و درآمد کل یولدا"]
+    WP_SELLER["فروشنده: مالک چند شعبه<br/>شعبه با منو و موجودی مستقل"]
+    WP_PHARM["داروخانه: یک حساب<br/>تصمیم نسخه فقط داروخانه"]
+    WP_COURIER["پیک: فعالیت، مأموریت، تحویل<br/>نمایش مالی شخصی"]
+    WP_TECH["اپراتور فنی: مجوزهای CMS فنی"]
+    WP_FIN["اپراتور مالی: مجوزهای CMS مالی"]
+    WP_ACCOUNT["حسابدار: مغایرت و گزارش<br/>اصلاح پیشنهادی بدون اجرای مستقل"]
+    WP_MANAGER["مدیر کل: دسترسی سراسری<br/>مدیریت کاربران، گزارش، ممیزی"]
+  end
+
+  subgraph WORKER_OPS["17 — جریان سفارش در پنل اپراتور"]
+    direction TB
+    WO_IN["سفارش پس از پرداخت موفق یا POS انتخابی<br/>ورود به صف FIFO بر پایه قدیمی‌ترین"]
+    WO_MODE{"CMS: شیوه تخصیص کار"}
+    WO_RR["Round Robin بین اپراتورهای فعال<br/>۱→۲→۳→۱ ..."]
+    WO_LINES["لاین اختصاصی سرویس به اپراتور<br/>قابل‌انتخاب از CMS"]
+    WO_ASSIGN["تخصیص مسئول + تاریخچه تماس<br/>جابجایی یا ارجاع به سرپرست"]
+    WO_SELLERVIEW["پنل فروشنده: سفارش فوراً نمایان<br/>برچسب در انتظار تأیید"]
+    WO_CALL["اپراتور تماس با فروشنده<br/>فروشنده سفارش خود را می‌بیند<br/>تأیید اپراتور نتیجه را ثبت می‌کند"]
+    WO_OOS["ناموجود: ثبت مورد + جایگزین با قیمت<br/>مشتری حذف یا جایگزین را انتخاب می‌کند"]
+    WO_BOOK["رزرو: تماس با رستوران<br/>انقضا یا تأخیر → هشدار سرپرست/مشتری"]
+    WO_RX["داروخانه: بررسی صرفاً توسط فروشنده<br/>اپراتور پیگیری؛ بدون اختیار تأیید نسخه"]
+    WO_DEST["مقصد بسته: مابه‌التفاوت پرداخت شده<br/>ابلاغ تماس + اعلان، تأیید پیک"]
+    WO_INCIDENT["شکایت و تأخیر: ثبت و ارجاع<br/>بدون اختیار تصمیم مالی"]
+    WO_VISIBILITY["WRK-029: فقط سفارش‌های تحت مسئولیت<br/>قیمت اقلام، کرایه، اختلاف و بازگشت وجه مشتری<br/>بدون سود، کمیسیون و درآمد کل یولدا"]
+    WO_IN --> WO_MODE
+    WO_MODE --> WO_RR & WO_LINES
+    WO_RR & WO_LINES --> WO_ASSIGN --> WO_CALL
+    WO_IN --> WO_SELLERVIEW
+    WO_CALL --> WO_OOS & WO_BOOK & WO_RX & WO_DEST & WO_INCIDENT
+    WO_ASSIGN --> WO_VISIBILITY
+  end
+
+  subgraph WORKER_SELLER["18 — فروشنده، شعبه، رستوران، سوپرمارکت، داروخانه"]
+    direction TB
+    WS_OWNER["حساب مالک: مشاهده تمام شعب خودش<br/>هر شعبه پنل، منو، موجودی و محدوده مستقل"]
+    WS_ORDER["دید فقط زیرسفارش خود<br/>نمایش فیلدهای مجاز از CMS"]
+    WS_LIVE["تغییر قیمت/موجودی/ساعت مستقیم و با Audit<br/>تخفیف با حدود CMS"]
+    WS_CLOSED["تعلیق فروشنده: توقف سفارش جدید<br/>بستن پنل پس از تکمیل سفارش‌های جاری"]
+    WS_FUTURE["تعطیلی روز سفارش آینده<br/>اپراتور تماس، اطلاع و بازگشت وجه به کیف پول"]
+    WS_RESTAURANT["رستوران: افزودنی‌ها و رزرو<br/>مدل 3D تیم یولدا + تأیید رستوران<br/>شماتیک 2D یا ویرایشگر دوبعدی"]
+    WS_HOLD["نگهداری موقت میز با مدت CMS<br/>رقابت پرداخت: متقاضی دوم صف یا میز جایگزین"]
+    WS_TABLE["چند میز / تغییر رزرو با حفظ میز قبلی<br/>تأخیر No-show از پنل رستوران"]
+    WS_RPRICE["رستوران قیمت رزرو در محدوده مجاز تعیین می‌کند<br/>سهم یولدا محاسبه CMS مالی"]
+    WS_GROC["سوپرمارکت: کاتالوگ اختصاصی<br/>واحد و ضریب وزن؛ موجودی هر شعبه مستقل"]
+    WS_GROCOOS["ناموجود پس از تأیید: تماس فروشنده با اپراتور<br/>رد قلم و اصلاح سفارش با نظر مشتری"]
+    WS_PHARM["داروخانه: یک حساب اصلی<br/>تأیید/رد مستقل اقلام نسخه‌ای و بدون نسخه"]
+    WS_RXLOCK["رد دوباره نسخه: محدودیت ۱ ساعت<br/>رفع استثنایی با تصمیم اپراتور پس از تماس مشتری"]
+    WS_RXDATA["اصل نسخه فقط با مجوز قابل مشاهده<br/>دانلود برای مدیرکل؛ مسئولیت تأیید با داروخانه"]
+    WS_OWNER --> WS_ORDER & WS_LIVE & WS_CLOSED & WS_FUTURE
+    WS_OWNER --> WS_RESTAURANT & WS_GROC & WS_PHARM
+    WS_RESTAURANT --> WS_HOLD --> WS_TABLE --> WS_RPRICE
+    WS_GROC --> WS_GROCOOS
+    WS_PHARM --> WS_RXLOCK & WS_RXDATA
+  end
+
+  subgraph WORKER_COURIER["19 — مدیریت پیک و مأموریت چندمبدأیی"]
+    direction TB
+    WC_HIRE["استخدام و ایجاد حساب توسط یولدا<br/>بدون ثبت‌نام آزاد"]
+    WC_READY["دکمه آماده‌ام = پذیرش مأموریت جدید"]
+    WC_LAST["آخرین مأموریت / برای امروز کافی است<br/>بعد از مأموریت جدیدی دریافت نکند"]
+    WC_DISPATCH["تخصیص خودکار؛ پیک نمی‌تواند رد کند<br/>فاصله + کارکرد + امتیاز + سابقه با وزن CMS"]
+    WC_MULTI["یک مأموریت، چند مبدأ<br/>اولویت ترتیب توقف با زمان آماده‌سازی + نشان"]
+    WC_OVERRIDE["اپراتور مجاز ترتیب مسیر را تغییر دهد"]
+    WC_PICK["ثبت تحویل‌گیری هر زیرسفارش با دکمه<br/>ثبت زمان و موقعیت"]
+    WC_DELIVERY["OTP مستقل بسته و دارو<br/>پس از خطا: OTP جدید و سپس ارجاع اپراتور"]
+    WC_POS["POS: پیک پرداخت را خوداظهاری می‌کند<br/>نیازمند تفکیک از تأیید قطعی بانکی"]
+    WC_RETURN["عدم حضور گیرنده: ۱۰ دقیقه انتظار<br/>ارجاع و بازگشت با هزینه CMS"]
+    WC_REASSIGN["تعلیق پیک: واگذاری مأموریت<br/>اگر کالا نزد پیک است: تحویل امن باز"]
+    WC_CONTACT["تماس امن PBX با مشتری/گیرنده غیرعضو"]
+    WC_HIRE --> WC_READY --> WC_DISPATCH --> WC_MULTI
+    WC_MULTI --> WC_OVERRIDE & WC_PICK
+    WC_READY --> WC_LAST
+    WC_PICK --> WC_DELIVERY & WC_POS & WC_RETURN & WC_CONTACT
+    WC_DISPATCH --> WC_REASSIGN
+  end
+
+  subgraph WORKER_TECHCMS["20 — CMS فنی: پوشش کامل هر دو PWA"]
+    direction TB
+    WT_BLOCKS["Page Builder تمام صفحات و سکشن‌های ۲ PWA<br/>بلوک آماده + ترکیب آزاد با قابلیت‌های مجاز"]
+    WT_SAFE["سکشن سفارشی فقط پس از اعتبارسنجی و تست<br/>پیش‌نویس → پیش‌نمایش → تأیید → انتشار زمان‌بندی"]
+    WT_TRANSLATE["انتشار فقط با ترجمه کامل فارسی و انگلیسی<br/>SEO + GEO + Schema/Canonical/Sitemap"]
+    WT_ZONES["شعاع و چندضلعی نقشه / منطقه استثنا<br/>محدوده شهر و هر سرویس جدا"]
+    WT_RANK["رتبه‌بندی ۶۰/۴۰ پیش‌فرض قابل‌تغییر<br/>جست‌وجو، نزدیک من، هشدار فاصله"]
+    WT_PRODUCT["WRK-096: قالب گروه گزینه و افزودنی فقط در CMS فنی<br/>فروشنده: مقادیر و قیمت‌های مجاز محصولات خودش"]
+    WT_POINT["فرمول امتیاز، دعوت، VIP و نظرات<br/>قواعد نسخه‌بندی‌شده برای رخدادهای جدید"]
+    WT_OTP["قالب SMS، تنظیمات OTP و اعلان با RBAC"]
+    WT_AI["WRK-100: وزن رتبه‌بندی، اولویت تجاری و کمپین AI<br/>ویرایش و انتشار صرفاً با مدیر کل<br/>تطبیق شفافیت محتوای حمایت‌شده: پیگیری مستقل"]
+    WT_SECURITY["RBAC مستقل برای View/Edit/Publish<br/>ثبت تغییرات و قابلیت Rollback"]
+    WT_BLOCKS --> WT_SAFE --> WT_TRANSLATE
+    WT_BLOCKS --> WT_ZONES & WT_RANK & WT_PRODUCT
+    WT_BLOCKS --> WT_POINT & WT_OTP & WT_AI
+    WT_SAFE --> WT_SECURITY
+  end
+
+  subgraph WORKER_FINCMS["21 — CMS مالی: دو مدل مستقل قیمت و دستمزد"]
+    direction TB
+    WF_SCOPE["دامنه فرمول: سامانه، شهر، سرویس<br/>فروشنده، شعبه، قرارداد، نوع کالا، بازه"]
+    WF_FORMULA["فرمول امن با متغیرهای مجاز<br/>نسخه فعال + پیش‌نویس + زمان اجرا"]
+    WF_FEE["مدل A: مبلغ قابل پرداخت مشتری<br/>مسافت، زمان، ترافیک، وزن، توقف، انتظار<br/>تک‌پیکی/چندپیکی، رزرو و بسته"]
+    WF_WAGE["مدل B: حقوق و دستمزد پیک<br/>فعلاً حقوق ثابت؛ آینده: مأموریتی/ترکیبی<br/>پاداش، بدهی و زمان تسویه"]
+    WF_COMM["کمیسیون یولدا/فروشنده و رزرو<br/>حد مجاز تنظیم مبلغ توسط رستوران"]
+    WF_SETTLE["دوره تسویه مستقل هر فروشنده و پیک<br/>حساب بانکی به نام خود همکار"]
+    WF_CANCEL["کسر ۲۰٪ لغو بسته بر مبنای انتخابی<br/>هزینه بازگشت و تغییر مقصد"]
+    WF_INS["بیمه: فیلدهای پوشش و خسارت آماده CMS<br/>فعال‌سازی مشروط به قرارداد بیمه"]
+    WF_WALLET["بازگشت خودکار وجوه اقلام ردشده<br/>هدیه، اصلاح و مغایرت با مجوز و Audit"]
+    WF_APPROVE["انتشار مدیر کل یا اپراتور مالی مجاز<br/>تغییر پرخطر: دو تأیید + Rollback"]
+    WF_VERSION["نسخه فرمول سفارش قدیمی ثابت<br/>اصلاح تاریخی با سطح مجوز و Audit"]
+    WF_SCOPE --> WF_FORMULA --> WF_FEE & WF_WAGE & WF_COMM
+    WF_FORMULA --> WF_CANCEL & WF_INS & WF_WALLET
+    WF_FORMULA --> WF_VERSION --> WF_APPROVE
+    WF_WAGE & WF_COMM --> WF_SETTLE
+  end
+
+  subgraph WORKER_FINANCE["22 — حسابداری، تسویه، مدیریت و نظارت"]
+    direction TB
+    WM_DASH["مدیرکل: شاخص‌های سراسری تا جزئیات سفارش<br/>همه امکانات مدیر + مجوزدهی تیم"]
+    WM_OPERATOR["مدیر شیفت: توزیع کار، سرپرستی، هشدارها<br/>صف تخصصی پشتیبانی"]
+    WM_ACCOUNT["حسابدار: گزارش، دفتر کل، درخواست مغایرت<br/>تغییر مالی با تأیید مدیر مالی"]
+    WM_FINMAN["مدیر مالی: اصلاح و تأیید تسویه<br/>پرداخت نامشخص با پرونده بررسی"]
+    WM_EXPORT["گزارش Excel/CSV برای مدیرکل/مدیر مالی<br/>حسابدار با درخواست و تأیید"]
+    WM_AUDIT["ثبت تمام رویدادهای حساس، تغییر امتیاز<br/>دسترسی نسخه، تغییر فرمول و مجوز"]
+    WM_SHUT["WRK-128: غیرفعال‌سازی شهر/سرویس<br/>توقف سفارش جدید؛ ادامه سفارش‌های جاری<br/>خاموشی اضطراری: روند مستقل و کنترل‌شده"]
+    WM_EMERG["اختلال نشان/PBX/SMS/بانک<br/>رویه اضطراری محدود و ممیزی‌شده"]
+    WM_DASH --> WM_OPERATOR & WM_ACCOUNT & WM_FINMAN
+    WM_FINMAN --> WM_EXPORT & WM_AUDIT
+    WM_DASH --> WM_SHUT & WM_EMERG
+  end
+
+  subgraph WORKER_DATA["23 — ثبت داده‌های همکار و CMS؛ مجموعه‌های منطقی"]
+    direction LR
+    WD_ID[("Worker Account / Identity Proof / Bank Verification")]
+    WD_ROLE[("Roles / Active Role / Permissions / Scopes")]
+    WD_QUEUE[("Operator Assignment / Calls / Escalation")]
+    WD_BRANCH[("Merchant Owner / Branch / Catalog / Inventory")]
+    WD_BOOK[("3D/2D Layout / Table / Hold / Check-in")]
+    WD_RX[("Prescription Access / Pharmacy Decision / Audit")]
+    WD_TASK[("Courier Availability / Missions / Stops / Events")]
+    WD_PAY[("POS Self-report / Payment Verification / Ledger")]
+    WD_RULE[("Technical + Financial Rule Versions / Formulas")]
+    WD_CMS[("CMS Pages / Blocks / Versions / Translations")]
+    WD_SETTLE[("Payout Schedules / Approvals / Reconciliation")]
+    WD_LOG[("Notifications / Support / Audit / Emergency")]
+  end
+
+  %% Cross-domain edges, restricted to meaningful dependencies.
+  W --> WA_LOGIN
+  WA_MULTI & WA_ONE --> WR_ROLE
+  WA_REVOKE -.-> WR_ROLE
+  WR_ROLE --> WP_OPERATOR & WP_SELLER & WP_PHARM & WP_COURIER
+  WR_ROLE --> WP_TECH & WP_FIN & WP_ACCOUNT & WP_MANAGER
+  WP_OPERATOR --> WO_IN
+  WP_SELLER --> WS_OWNER
+  WP_PHARM --> WS_PHARM
+  WP_COURIER --> WC_HIRE
+  WP_TECH --> WT_BLOCKS
+  WP_FIN --> WF_SCOPE
+  WP_ACCOUNT --> WM_ACCOUNT
+  WP_MANAGER --> WM_DASH
+  WO_CALL -.-> WS_ORDER
+  WS_RESTAURANT -.-> WO_BOOK
+  WS_PHARM -.-> WO_RX
+  WO_DEST -.-> WC_OVERRIDE
+  WO_OOS -.-> ADJUST
+  WO_IN -.-> OPS
+  WC_MULTI -.-> MISSION
+  WF_FEE -.-> QUOTE
+  WF_WAGE -.-> WP_COURIER
+  WF_COMM -.-> FINCMS
+  WT_POINT -.-> EQUATION
+  WT_RANK -.-> POP
+  WT_ZONES -.-> NEAR
+  WT_BLOCKS -.-> HOME
+  WM_FINMAN -.-> WF_SETTLE
+  WR_CREATE -.-> WD_ID
+  WR_ROLE -.-> WD_ROLE
+  WO_ASSIGN -.-> WD_QUEUE
+  WS_OWNER -.-> WD_BRANCH
+  WS_HOLD -.-> WD_BOOK
+  WS_RXDATA -.-> WD_RX
+  WC_PICK -.-> WD_TASK
+  WC_POS -.-> WD_PAY
+  WF_FORMULA -.-> WD_RULE
+  WT_BLOCKS -.-> WD_CMS
+  WF_SETTLE -.-> WD_SETTLE
+  WM_AUDIT -.-> WD_LOG
+
+  %% Five owner-approved rules, connected to the existing Customer + Worker mother graph.
+  WR_DENY -. "منع شخصی در نقش فعال" .-> WR_ROLE
+  WO_VISIBILITY -. "مبلغ مشتری فقط برای سفارش ارجاع‌شده" .-> GROUP
+  WT_PRODUCT -. "قالب CMS، مقادیر مجاز فروشنده" .-> WS_RESTAURANT & WS_GROC & WS_PHARM
+  WT_AI -. "مدیرکل تنها ناشر رتبه‌بندی و کمپین" .-> ENGINE
+  WP_MANAGER -. "انحصار تنظیمات پیشنهاد هوشمند" .-> WT_AI
+  WM_SHUT -. "توقف ثبت جدید" .-> BASKET
+  WM_SHUT -. "ادامه کارهای جاری" .-> WO_IN
+  WO_VISIBILITY -. "داده سفارش مجاز" .-> WD_QUEUE
+
+  classDef workerhead fill:#5e1a84,color:#fff,stroke:#9c4dcc,stroke-width:2px;
+  classDef workeropen fill:#fff4d8,color:#5b3b06,stroke:#d69f25,stroke-dasharray:6 4;
+  classDef workerdone fill:#174a3a,color:#fff,stroke:#35a478,stroke-width:2px;
+  class WP_MANAGER,WP_FIN,WP_TECH workerhead;
+  class WR_DENY,WO_VISIBILITY,WT_PRODUCT,WT_AI,WM_SHUT workerdone;
